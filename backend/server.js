@@ -83,3 +83,54 @@ const seedProducts = () => [
   {
     id: "kc-01", slug: "graphite-pbt", name: "Graphite PBT Keycap Set",
     category: "keycaps", price: 79, tag: "Bestseller",
+    rating: 4.8, reviews: 188, stock: 90,
+    colorway: { top: "#3a3a42", side: "#222229", accent: "#c6ff3d" },
+    specs: { layout: "Cherry profile", switch: "—", connectivity: "—", backlight: "Shine-through legends" },
+    description: "Thick-wall PBT in a dye-sublimated graphite colorway. 9 layers deep dye, legends never fade.",
+  },
+  {
+    id: "kc-02", slug: "sandstone-pbt", name: "Sandstone PBT Keycap Set",
+    category: "keycaps", price: 79,
+    rating: 4.6, reviews: 76, stock: 60,
+    colorway: { top: "#e7ddc9", side: "#c4b89c", accent: "#7a6d52" },
+    specs: { layout: "Cherry profile", switch: "—", connectivity: "—", backlight: "Non shine-through" },
+    description: "A warm, sand-and-clay palette that photographs beautifully. Doubleshot legends, textured top.",
+  },
+  {
+    id: "ac-01", slug: "current-deskmat", name: "Current Deskmat XL",
+    category: "accessories", price: 39,
+    rating: 4.7, reviews: 132, stock: 200,
+    colorway: { top: "#0b0b0e", side: "#000000", accent: "#c6ff3d" },
+    specs: { layout: "900×400mm", switch: "—", connectivity: "—", backlight: "—" },
+    description: "Stitched-edge deskmat with a gradient wave print. 4mm high-density base, zero curl.",
+  },
+  {
+    id: "ac-02", slug: "coiled-usbc", name: "Coiled USB-C Cable",
+    category: "accessories", price: 24, tag: "New",
+    rating: 4.5, reviews: 55, stock: 260,
+    colorway: { top: "#8b7cff", side: "#5c4fd1", accent: "#eeece6" },
+    specs: { layout: "1.8m coiled", switch: "—", connectivity: "USB-C to USB-C", backlight: "—" },
+    description: "Aviator-connector coiled cable, detachable at the keyboard end. Holds its curl for years.",
+  },
+  {
+    id: "ac-03", slug: "walnut-wrist-rest", name: "Walnut Wrist Rest",
+    category: "accessories", price: 45,
+    rating: 4.9, reviews: 91, stock: 70,
+    colorway: { top: "#6b4a2f", side: "#3f2a1a", accent: "#c6ff3d" },
+    specs: { layout: "75/TKL width", switch: "—", connectivity: "—", backlight: "—" },
+    description: "Solid walnut with a hand-rubbed oil finish. Felt base pads keep it planted on any deskmat.",
+  },
+];
+
+function loadDB() {
+  if (fs.existsSync(DB_FILE)) {
+    try {
+      return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+    } catch (e) {
+      console.error("Failed to parse db.json, reseeding.", e);
+    }
+  }
+  const fresh = { products: seedProducts(), users: [], carts: {}, orders: [] };
+  fs.writeFileSync(DB_FILE, JSON.stringify(fresh, null, 2));
+  return fresh;
+}

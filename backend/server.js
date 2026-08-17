@@ -173,3 +173,65 @@ function checkPassword(password, stored) {
   const check = crypto.scryptSync(password, salt, 64).toString("hex");
   return crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(check));
 }
+
+function getActor(req) {
+  const auth = req.headers["authorization"];
+  const token = auth && auth.startsWith("Bearer ") ? auth.slice(7) : null;
+  const payload = verify(token);
+  if (payload && payload.uid) {
+    const user = db.users.find((u) => u.id === payload.uid);
+    if (user) return { type: "user", id: user.id, user };
+  }
+  const guestId = req.headers["x-guest-id"];
+  if (guestId) return { type: "guest", id: `guest:${guestId}` };
+  return null;
+}
+
+function cartFor(actorId) {
+  if (!db.carts[actorId]) db.carts[actorId] = { items: [] };
+  return db.carts[actorId];
+}
+
+// ---------------------------------------------------------------------------
+// HTTP helpers
+// ---------------------------------------------------------------------------
+function send(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Guest-Id",
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
+  });
+  res.end(body);
+}
+function readBody(req) {
+  return new Promise((resolve) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      if (!raw) return resolve({});
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        resolve({});
+      }
+    });
+  });
+}
+function publicUser(u) {
+  return { id: u.id, name: u.name, email: u.email };
+}
+function cartTotal(cart) {
+  return cart.items.reduce((sum, it) => {
+    const p = db.products.find((p) => p.id === it.productId);
+    return sum + (p ? p.price * it.qty : 0);
+  }, 0);
+}
+function enrichCart(cart) {
+  const items = cart.items.map((it) => {
+    const p = db.products.find((p) => p.id === it.productId);
+    return { ...it, product: p || null, lineTotal: p ? +(p.price * it.qty).toFixed(2) : 0 };
+  });
+  return { items, subtotal: +cartTotal(cart).toFixed(2) };
+}

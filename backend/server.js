@@ -254,3 +254,49 @@ function route(method, pattern, handler) {
 route("GET", "/api/categories", async (req, res) => {
   send(res, 200, CATEGORIES);
 });
+
+route("GET", "/api/products", async (req, res, params, url) => {
+  let list = db.products.slice();
+  const category = url.searchParams.get("category");
+  const search = url.searchParams.get("search");
+  const sort = url.searchParams.get("sort");
+  if (category) list = list.filter((p) => p.category === category);
+  if (search) {
+    const q = search.toLowerCase();
+    list = list.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
+    );
+  }
+  if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+  if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+  if (sort === "rating") list.sort((a, b) => b.rating - a.rating);
+  send(res, 200, list);
+});
+
+route("GET", "/api/products/:slug", async (req, res, params) => {
+  const p = db.products.find((p) => p.slug === params.slug);
+  if (!p) return send(res, 404, { error: "Product not found" });
+  send(res, 200, p);
+});
+
+route("POST", "/api/auth/register", async (req, res) => {
+  const body = await readBody(req);
+  const { name, email, password } = body;
+  if (!name || !email || !password || password.length < 6) {
+    return send(res, 400, { error: "Name, email, and a password of 6+ characters are required." });
+  }
+  if (db.users.find((u) => u.email.toLowerCase() === email.toLowerCase())) {
+    return send(res, 409, { error: "An account with that email already exists." });
+  }
+  const user = {
+    id: crypto.randomUUID(),
+    name,
+    email,
+    passwordHash: hashPassword(password),
+    createdAt: new Date().toISOString(),
+  };
+  db.users.push(user);
+  persist();
+  const token = sign({ uid: user.id });
+  send(res, 201, { token, user: publicUser(user) });
+});

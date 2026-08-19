@@ -235,3 +235,22 @@ function enrichCart(cart) {
   });
   return { items, subtotal: +cartTotal(cart).toFixed(2) };
 }
+
+// ---------------------------------------------------------------------------
+// Router
+// ---------------------------------------------------------------------------
+const routes = [];
+function route(method, pattern, handler) {
+  const keys = [];
+  const regex = new RegExp(
+    "^" + pattern.replace(/:[a-zA-Z]+/g, (m) => {
+      keys.push(m.slice(1));
+      return "([^/]+)";
+    }) + "$"
+  );
+  routes.push({ method, regex, keys, handler });
+}
+
+route("GET", "/api/categories", async (req, res) => {
+  send(res, 200, CATEGORIES);
+});

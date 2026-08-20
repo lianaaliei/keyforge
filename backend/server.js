@@ -384,3 +384,43 @@ route("POST", "/api/orders", async (req, res) => {
   persist();
   send(res, 201, order);
 });
+
+route("GET", "/api/orders", async (req, res) => {
+  const actor = getActor(req);
+  if (!actor) return send(res, 200, []);
+  const mine = db.orders.filter((o) => o.actorId === actor.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  send(res, 200, mine);
+});
+
+route("GET", "/api/orders/:id", async (req, res, params) => {
+  const actor = getActor(req);
+  const order = db.orders.find((o) => o.id === params.id);
+  if (!order || !actor || order.actorId !== actor.id) return send(res, 404, { error: "Order not found." });
+  send(res, 200, order);
+});
+
+// ---------------------------------------------------------------------------
+// Server
+// ---------------------------------------------------------------------------
+const server = http.createServer(async (req, res) => {
+  if (req.method === "OPTIONS") return send(res, 204, {});
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  for (const r of routes) {
+    if (r.method !== req.method) continue;
+    const m = url.pathname.match(r.regex);
+    if (!m) continue;
+    const params = {};
+    r.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1])));
+    try {
+      return await r.handler(req, res, params, url);
+    } catch (err) {
+      console.error(err);
+      return send(res, 500, { error: "Internal server error." });
+    }
+  }
+  send(res, 404, { error: "Not found." });
+});
+
+server.listen(PORT, () => {
+  console.log(`KEYFORGE API running → http://localhost:${PORT}`);
+});

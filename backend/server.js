@@ -300,3 +300,53 @@ route("POST", "/api/auth/register", async (req, res) => {
   const token = sign({ uid: user.id });
   send(res, 201, { token, user: publicUser(user) });
 });
+
+route("POST", "/api/auth/login", async (req, res) => {
+  const body = await readBody(req);
+  const { email, password } = body;
+  const user = db.users.find((u) => u.email.toLowerCase() === (email || "").toLowerCase());
+  if (!user || !checkPassword(password || "", user.passwordHash)) {
+    return send(res, 401, { error: "Invalid email or password." });
+  }
+  const token = sign({ uid: user.id });
+  send(res, 200, { token, user: publicUser(user) });
+});
+
+route("GET", "/api/me", async (req, res) => {
+  const actor = getActor(req);
+  if (!actor || actor.type !== "user") return send(res, 401, { error: "Not authenticated." });
+  send(res, 200, publicUser(actor.user));
+});
+
+route("GET", "/api/cart", async (req, res) => {
+  const actor = getActor(req);
+  if (!actor) return send(res, 200, { items: [], subtotal: 0 });
+  send(res, 200, enrichCart(cartFor(actor.id)));
+});
+
+route("POST", "/api/cart/items", async (req, res) => {
+  const actor = getActor(req);
+  if (!actor) return send(res, 400, { error: "Missing auth token or X-Guest-Id header." });
+  const body = await readBody(req);
+  const { productId, qty } = body;
+  const product = db.products.find((p) => p.id === productId);
+  if (!product) return send(res, 404, { error: "Product not found." });
+  const cart = cartFor(actor.id);
+  const existing = cart.items.find((it) => it.productId === productId);
+  if (existing) existing.qty += qty || 1;
+  else cart.items.push({ id: crypto.randomUUID(), productId, qty: qty || 1 });
+  persist();
+  send(res, 200, enrichCart(cart));
+});
+
+route("PATCH", "/api/cart/items/:id", async (req, res, params) => {
+  const actor = getActor(req);
+  if (!actor) return send(res, 400, { error: "Missing auth token or X-Guest-Id header." });
+  const body = await readBody(req);
+  const cart = cartFor(actor.id);
+  const item = cart.items.find((it) => it.id === params.id);
+  if (!item) return send(res, 404, { error: "Cart item not found." });
+  item.qty = Math.max(1, body.qty || 1);
+  persist();
+  send(res, 200, enrichCart(cart));
+});

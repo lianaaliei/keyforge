@@ -350,3 +350,37 @@ route("PATCH", "/api/cart/items/:id", async (req, res, params) => {
   persist();
   send(res, 200, enrichCart(cart));
 });
+
+route("DELETE", "/api/cart/items/:id", async (req, res, params) => {
+  const actor = getActor(req);
+  if (!actor) return send(res, 400, { error: "Missing auth token or X-Guest-Id header." });
+  const cart = cartFor(actor.id);
+  cart.items = cart.items.filter((it) => it.id !== params.id);
+  persist();
+  send(res, 200, enrichCart(cart));
+});
+
+route("POST", "/api/orders", async (req, res) => {
+  const actor = getActor(req);
+  if (!actor) return send(res, 400, { error: "Missing auth token or X-Guest-Id header." });
+  const cart = cartFor(actor.id);
+  if (!cart.items.length) return send(res, 400, { error: "Cart is empty." });
+  const body = await readBody(req);
+  const enriched = enrichCart(cart);
+  const order = {
+    id: crypto.randomUUID(),
+    number: "KF-" + Math.floor(100000 + Math.random() * 900000),
+    actorId: actor.id,
+    items: enriched.items,
+    subtotal: enriched.subtotal,
+    shipping: enriched.subtotal > 100 ? 0 : 12,
+    total: +(enriched.subtotal + (enriched.subtotal > 100 ? 0 : 12)).toFixed(2),
+    shippingAddress: body.shippingAddress || null,
+    status: "confirmed",
+    createdAt: new Date().toISOString(),
+  };
+  db.orders.push(order);
+  cart.items = [];
+  persist();
+  send(res, 201, order);
+});

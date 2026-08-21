@@ -152,3 +152,91 @@ function Icon({ name, size = 22, color = "currentColor" }){
     case "minus": return <svg {...p}><path d="M5 12h14"/></svg>;
     case "plus": return <svg {...p}><path d="M12 5v14M5 12h14"/></svg>;
     case "arrow-right": return <svg {...p}><path d="M5 12h14M13 6l6 6-6 6"/></svg>;
+    case "arrow-left": return <svg {...p}><path d="M19 12H5M11 6l-6 6 6 6"/></svg>;
+    case "star": return <svg {...p} fill={color} stroke="none"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.6 6.6-.9z"/></svg>;
+    case "check": return <svg {...p}><path d="M4 12l5.5 5.5L20 6.5"/></svg>;
+    case "truck": return <svg {...p}><rect x="1.5" y="7" width="13" height="9"/><path d="M14.5 10h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.6"/><circle cx="17.5" cy="19" r="1.6"/></svg>;
+    case "shield": return <svg {...p}><path d="M12 3l7 3v6c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/></svg>;
+    case "keyboard": return (
+      <svg {...p}><rect x="2" y="6" width="20" height="12" rx="2"/>
+        {[5,8.5,12,15.5,19].map((x,i)=><rect key={i} x={x-1.2} y="9" width="2.4" height="2.4" fill={color} stroke="none" rx="0.5"/>)}
+        <rect x="7" y="13" width="10" height="2" fill={color} stroke="none" rx="0.6"/>
+      </svg>
+    );
+    case "switch": return (
+      <svg {...p}><rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="12" cy="12" r="3.4"/><path d="M12 5v2.6M12 16.4V19M5 12h2.6M16.4 12H19"/></svg>
+    );
+    case "keycap-stack": return (
+      <svg {...p}><rect x="5" y="12" width="14" height="5" rx="1.6"/><rect x="6.5" y="7.5" width="11" height="5" rx="1.6"/><rect x="8" y="3.2" width="8" height="5" rx="1.6"/></svg>
+    );
+    case "cable": return (
+      <svg {...p}><path d="M3 12c2-3 4-3 5.5-1.5S10 14 12 12s3.5-4.5 5.5-2.5S21 12 21 12"/><rect x="2" y="10.6" width="2.5" height="2.8" rx="0.6"/><rect x="19.5" y="10.6" width="2.5" height="2.8" rx="0.6"/></svg>
+    );
+    case "mat": return <svg {...p}><rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="M5 15c2-3 4-3 6-1s4 2 6-1"/></svg>;
+    case "wrist": return <svg {...p}><path d="M3 15c0-2.4 1.8-4 4.5-4h9c2.7 0 4.5 1.6 4.5 4v0c0 1.6-1.3 2.6-3 2.6H6c-1.7 0-3-1-3-2.6z"/></svg>;
+    default: return null;
+  }
+}
+function categoryIcon(product){
+  if(product.category === "keyboards") return "keyboard";
+  if(product.category === "switches") return "switch";
+  if(product.category === "keycaps") return "keycap-stack";
+  if(product.slug.includes("cable")) return "cable";
+  if(product.slug.includes("mat")) return "mat";
+  if(product.slug.includes("wrist")) return "wrist";
+  return "keyboard";
+}
+
+/* A pressable 3D keycap tile used as product art */
+function KeycapArt({ product, size = "normal" }){
+  const { top, side, accent } = product.colorway;
+  const tall = size === "large";
+  return (
+    <div className={"relative flex items-center justify-center " + (tall ? "h-56" : "h-40")}
+         style={{
+           background: `radial-gradient(circle at 30% 20%, ${top}22, transparent 60%), var(--surface)`,
+           borderRadius: "16px",
+         }}>
+      <div className="keycap flex items-center justify-center"
+           style={{
+             width: tall ? 108 : 76, height: tall ? 108 : 76,
+             background: `linear-gradient(155deg, ${top}, ${top}dd)`,
+             boxShadow: `0 6px 0 ${side}, 0 6px 22px -4px rgba(0,0,0,.55)`,
+           }}
+           onMouseDown={(e)=>e.currentTarget.classList.add("pressed")}
+           onMouseUp={(e)=>e.currentTarget.classList.remove("pressed")}
+           onMouseLeave={(e)=>e.currentTarget.classList.remove("pressed")}>
+        <Icon name={categoryIcon(product)} size={tall ? 44 : 30} color={accent} />
+      </div>
+      {product.tag && (
+        <span className="mono absolute top-3 left-3 text-[10px] tracking-widest uppercase px-2 py-1 rounded-full"
+              style={{ background: accent, color: "#0b0b0e", fontWeight: 700 }}>
+          {product.tag}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Small building blocks                                                  */
+/* ---------------------------------------------------------------------- */
+function Stars({ rating }){
+  return (
+    <div className="flex items-center gap-1">
+      {[0,1,2,3,4].map(i => (
+        <Icon key={i} name="star" size={13} color={i < Math.round(rating) ? "var(--lime)" : "#3a3843"} />
+      ))}
+    </div>
+  );
+}
+function Button({ variant="primary", className="", children, ...rest }){
+  const base = "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all px-5 py-3 text-sm";
+  const styles = {
+    primary: "bg-[var(--lime)] text-[#0b0b0e] hover:brightness-110 active:scale-[.98]",
+    secondary: "bg-transparent border border-[var(--line)] text-[var(--text)] hover:border-[var(--lime)] hover:text-[var(--lime)]",
+    ghost: "bg-[var(--surface-2)] text-[var(--text)] hover:bg-[#242229]",
+    dark: "bg-[#0b0b0e] text-[var(--text)] border border-[var(--line)] hover:border-white/30",
+  };
+  return <button className={`${base} ${styles[variant]} ${className}`} {...rest}>{children}</button>;
+}

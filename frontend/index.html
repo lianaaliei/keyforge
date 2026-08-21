@@ -240,3 +240,80 @@ function Button({ variant="primary", className="", children, ...rest }){
   };
   return <button className={`${base} ${styles[variant]} ${className}`} {...rest}>{children}</button>;
 }
+
+/* ---------------------------------------------------------------------- */
+/* Toasts                                                                  */
+/* ---------------------------------------------------------------------- */
+function ToastStack({ toasts }){
+  return (
+    <div className="fixed bottom-5 right-5 z-[200] flex flex-col gap-2 items-end">
+      {toasts.map(t => (
+        <div key={t.id} className="toast-in glow-border rounded-xl px-4 py-3 bg-[var(--surface-2)] flex items-center gap-2 text-sm max-w-xs">
+          <Icon name="check" size={16} color="var(--lime)" />
+          <span>{t.message}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Nav                                                                     */
+/* ---------------------------------------------------------------------- */
+function NavBar({ categories, activeCategory, onCategory, search, onSearch, cartCount, onCartOpen, user, onAuthOpen, onLogout, onHome }){
+  return (
+    <header className="sticky top-0 z-40 backdrop-blur-md bg-[#0b0b0ecc] border-b border-[var(--line)]">
+      <div className="max-w-7xl mx-auto px-5 md:px-8">
+        <div className="h-16 flex items-center gap-6">
+          <button onClick={onHome} className="flex items-center gap-2 shrink-0">
+            <div className="keycap w-8 h-8 flex items-center justify-center" style={{background:"linear-gradient(155deg,#e9ff8e,#c6ff3d)", boxShadow:"0 4px 0 #8fce1f"}}>
+              <span className="mono text-[11px] font-bold text-[#0b0b0e]">K</span>
+            </div>
+            <span className="display font-bold text-lg tracking-tight">KEYFORGE</span>
+          </button>
+
+          <nav className="hidden lg:flex items-center gap-1 text-sm">
+            <button onClick={()=>onCategory(null)}
+              className={"px-3 py-2 rounded-full transition " + (!activeCategory ? "bg-[var(--surface-2)] text-[var(--lime)]" : "text-[var(--muted)] hover:text-[var(--text)]")}>
+              All
+            </button>
+            {categories.map(c => (
+              <button key={c.slug} onClick={()=>onCategory(c.slug)}
+                className={"px-3 py-2 rounded-full transition " + (activeCategory===c.slug ? "bg-[var(--surface-2)] text-[var(--lime)]" : "text-[var(--muted)] hover:text-[var(--text)]")}>
+                {c.name}
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex-1" />
+
+          <div className="hidden md:flex items-center gap-2 bg-[var(--surface)] border border-[var(--line)] rounded-full px-4 py-2 w-64">
+            <Icon name="search" size={16} color="var(--muted)" />
+            <input value={search} onChange={e=>onSearch(e.target.value)} placeholder="Search boards, switches…"
+              className="bg-transparent outline-none text-sm w-full placeholder:text-[var(--muted)]" />
+          </div>
+
+          <button onClick={onAuthOpen} className="hidden sm:flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--text)] transition">
+            <Icon name="user" size={18} />
+            {user ? user.name.split(" ")[0] : "Sign in"}
+          </button>
+          {user && (
+            <button onClick={onLogout} className="hidden sm:block text-xs text-[var(--muted)] hover:text-[var(--coral)] underline underline-offset-2">
+              Log out
+            </button>
+          )}
+
+          <button onClick={onCartOpen} className="relative flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] px-4 py-2.5 hover:bg-[#242229] transition">
+            <Icon name="cart" size={18} />
+            <span className="text-sm hidden sm:inline">Cart</span>
+            {cartCount > 0 && (
+              <span className="mono absolute -top-1.5 -right-1.5 bg-[var(--lime)] text-[#0b0b0e] text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

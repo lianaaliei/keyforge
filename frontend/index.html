@@ -317,3 +317,95 @@ function NavBar({ categories, activeCategory, onCategory, search, onSearch, cart
     </header>
   );
 }
+
+/* ---------------------------------------------------------------------- */
+/* Hero                                                                     */
+/* ---------------------------------------------------------------------- */
+function Hero({ onShop }){
+  const word = "KEYFORGE";
+  return (
+    <section className="relative overflow-hidden border-b border-[var(--line)]">
+      <div className="max-w-7xl mx-auto px-5 md:px-8 pt-16 pb-20 md:pt-24 md:pb-28">
+        <p className="mono text-xs tracking-[0.3em] text-[var(--lime)] uppercase mb-5 fade-up">Est. workshop · Small-batch boards</p>
+
+        <div className="flex flex-wrap gap-2 md:gap-3 mb-6">
+          {word.split("").map((ch,i) => (
+            <div key={i}
+                 className="hero-key keycap flex items-center justify-center w-11 h-11 md:w-16 md:h-16 fade-up"
+                 style={{
+                   background: "linear-gradient(155deg,#1d1c22,#131218)",
+                   boxShadow: "0 6px 0 #050506, 0 10px 24px -8px rgba(0,0,0,.6)",
+                   animationDelay: (i*0.09) + "s",
+                   animationDuration: (2.2 + (i%3)*0.3) + "s",
+                 }}>
+              <span className="display font-extrabold text-lg md:text-2xl text-[var(--keycap)]">{ch}</span>
+            </div>
+          ))}
+        </div>
+
+        <h1 className="display font-extrabold leading-[0.98] text-4xl md:text-6xl max-w-2xl fade-up" style={{animationDelay:'.15s'}}>
+          Boards built for the <span style={{color:"var(--lime)"}}>sound</span> of typing.
+        </h1>
+        <p className="mt-5 max-w-lg text-[var(--muted)] text-base md:text-lg fade-up" style={{animationDelay:'.25s'}}>
+          Gasket-mounted keyboards, hand-lubed switches, and dye-sublimated keycaps —
+          designed in-house, tuned by ear, shipped in small batches.
+        </p>
+
+        <div className="mt-8 flex flex-wrap gap-3 fade-up" style={{animationDelay:'.35s'}}>
+          <Button variant="primary" onClick={()=>onShop(null)}>
+            Shop all boards <Icon name="arrow-right" size={16} />
+          </Button>
+          <Button variant="secondary" onClick={()=>onShop("switches")}>Browse switches</Button>
+        </div>
+
+        <div className="mt-14 flex flex-wrap gap-x-10 gap-y-4 text-sm text-[var(--muted)] fade-up" style={{animationDelay:'.45s'}}>
+          <div className="flex items-center gap-2"><Icon name="truck" size={16} color="var(--lime)"/> Free shipping over $100</div>
+          <div className="flex items-center gap-2"><Icon name="shield" size={16} color="var(--lime)"/> 2-year warranty</div>
+          <div className="flex items-center gap-2"><Icon name="check" size={16} color="var(--lime)"/> Hand-tested before it ships</div>
+        </div>
+      </div>
+
+      <div className="border-t border-[var(--line)] overflow-hidden py-4 bg-[var(--surface)]">
+        <div className="marquee-track mono text-sm text-[var(--muted)]">
+          {Array(2).fill(["GASKET-MOUNT","HOT-SWAP","PBT DOUBLESHOT","HAND-LUBED","SOUTH-FACING RGB","CNC ALUMINUM","QMK / VIA"]).flat().map((t,i)=>(
+            <span key={i} className="flex items-center gap-2">
+              <span style={{color:"var(--violet)"}}>◆</span>{t}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Product grid                                                            */
+/* ---------------------------------------------------------------------- */
+function ProductCard({ product, onOpen, onAdd }){
+  return (
+    <div className="glow-border rounded-2xl bg-[var(--surface)] overflow-hidden group flex flex-col">
+      <button onClick={()=>onOpen(product)} className="text-left">
+        <KeycapArt product={product} />
+      </button>
+      <div className="p-4 flex flex-col gap-2 flex-1">
+        <button onClick={()=>onOpen(product)} className="text-left">
+          <h3 className="font-semibold leading-snug">{product.name}</h3>
+        </button>
+        <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
+          <Stars rating={product.rating} /> <span className="mono">{product.rating}</span> · {product.reviews} reviews
+        </div>
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <div className="flex items-baseline gap-2">
+            <span className="mono font-bold text-lg">{fmtPrice(product.price)}</span>
+            {product.compareAt && <span className="mono text-xs text-[var(--muted)] line-through">{fmtPrice(product.compareAt)}</span>}
+          </div>
+          <button onClick={()=>onAdd(product)}
+            className="w-9 h-9 rounded-full bg-[var(--surface-2)] flex items-center justify-center hover:bg-[var(--lime)] hover:text-[#0b0b0e] transition"
+            aria-label={"Add " + product.name + " to cart"}>
+            <Icon name="plus" size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

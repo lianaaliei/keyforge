@@ -778,3 +778,82 @@ function App(){
   const [orderError, setOrderError] = useState("");
   const [placedOrder, setPlacedOrder] = useState(null);
   const [toasts, setToasts] = useState([]);
+
+  const toast = (message) => {
+    const id = Date.now() + Math.random();
+    setToasts(t => [...t, { id, message }]);
+    setTimeout(()=> setToasts(t => t.filter(x=>x.id!==id)), 2800);
+  };
+
+  const refreshCart = useCallback(async () => {
+    setCartLoading(true);
+    try{ setCart(await api.call("/cart")); }
+    catch(e){ /* ignore */ }
+    setCartLoading(false);
+  }, [api]);
+
+  const bootstrap = useCallback(async () => {
+    setOffline(false);
+    try{
+      const [cats] = await Promise.all([api.call("/categories")]);
+      setCategories(cats);
+      if(api.token){
+        try{ setUser(await api.call("/me")); }catch(e){ api.setAuth(null); }
+      }
+      await refreshCart();
+    }catch(e){
+      setOffline(true);
+    }
+  }, [api, refreshCart]);
+
+  useEffect(()=>{ bootstrap(); }, []); // eslint-disable-line
+
+  useEffect(()=>{
+    let cancelled = false;
+    setLoadingProducts(true);
+    const params = new URLSearchParams();
+    if(activeCategory) params.set("category", activeCategory);
+    if(search) params.set("search", search);
+    if(sort) params.set("sort", sort);
+    api.call("/products?" + params.toString())
+      .then(data => { if(!cancelled){ setProducts(data); setLoadingProducts(false); } })
+      .catch(()=>{ if(!cancelled){ setOffline(true); setLoadingProducts(false); } });
+    return () => { cancelled = true; };
+  }, [activeCategory, search, sort, offline]); // eslint-disable-line
+
+  const addToCart = async (product, qty=1) => {
+    try{
+      const updated = await api.call("/cart/items", { method:"POST", body: JSON.stringify({ productId: product.id, qty }) });
+      setCart(updated);
+      toast(`${product.name} added to cart`);
+    }catch(e){ toast("Couldn't add to cart"); }
+  };
+  const changeQty = async (item, qty) => {
+    if(qty < 1) return removeItem(item);
+    try{ setCart(await api.call(`/cart/items/${item.id}`, { method:"PATCH", body: JSON.stringify({ qty }) })); }
+    catch(e){}
+  };
+  const removeItem = async (item) => {
+    try{ setCart(await api.call(`/cart/items/${item.id}`, { method:"DELETE" })); }
+    catch(e){}
+  };
+
+  const doLogin = async (email, password) => {
+    setAuthBusy(true); setAuthError("");
+    try{
+      const { token, user } = await api.call("/auth/login", { method:"POST", body: JSON.stringify({ email, password }) });
+      api.setAuth(token); setUser(user); setAuthOpen(false); toast(`Welcome back, ${user.name.split(" ")[0]}`);
+      refreshCart();
+    }catch(e){ setAuthError(e.message); }
+    setAuthBusy(false);
+  };
+  const doRegister = async (name, email, password) => {
+    setAuthBusy(true); setAuthError("");
+    try{
+      const { token, user } = await api.call("/auth/register", { method:"POST", body: JSON.stringify({ name, email, password }) });
+      api.setAuth(token); setUser(user); setAuthOpen(false); toast(`Welcome, ${user.name.split(" ")[0]}`);
+      refreshCart();
+    }catch(e){ setAuthError(e.message); }
+    setAuthBusy(false);
+  };
+  const doLogout = () => { api.setAuth(null); setUser(null); toast("Signed out"); refreshCart(); };

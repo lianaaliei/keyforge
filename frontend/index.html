@@ -857,3 +857,69 @@ function App(){
     setAuthBusy(false);
   };
   const doLogout = () => { api.setAuth(null); setUser(null); toast("Signed out"); refreshCart(); };
+
+  const placeOrder = async (shippingAddress) => {
+    setPlacing(true); setOrderError("");
+    try{
+      const order = await api.call("/orders", { method:"POST", body: JSON.stringify({ shippingAddress }) });
+      setPlacedOrder(order);
+      setCart({ items: [], subtotal: 0 });
+    }catch(e){ setOrderError(e.message); }
+    setPlacing(false);
+  };
+
+  const cartCount = cart.items.reduce((n,it)=>n+it.qty, 0);
+
+  if(offline) return <OfflineBanner onRetry={bootstrap} />;
+
+  return (
+    <div>
+      <NavBar
+        categories={categories}
+        activeCategory={activeCategory}
+        onCategory={(c)=>{ setActiveCategory(c); document.getElementById("shop")?.scrollIntoView({behavior:"smooth"}); }}
+        search={search} onSearch={setSearch}
+        cartCount={cartCount} onCartOpen={()=>setCartOpen(true)}
+        user={user} onAuthOpen={()=> user ? null : setAuthOpen(true)} onLogout={doLogout}
+        onHome={()=>{ setActiveCategory(null); setSearch(""); window.scrollTo({top:0,behavior:"smooth"}); }}
+      />
+
+      <Hero onShop={(cat)=>{ setActiveCategory(cat); document.getElementById("shop")?.scrollIntoView({behavior:"smooth"}); }} />
+
+      <ProductGrid
+        products={products} loading={loadingProducts}
+        onOpen={setOpenProduct} onAdd={addToCart}
+        categories={categories} activeCategory={activeCategory} onCategory={setActiveCategory}
+        sort={sort} onSort={setSort}
+      />
+
+      <Footer />
+
+      <ProductModal product={openProduct} onClose={()=>setOpenProduct(null)} onAdd={addToCart} />
+      <CartDrawer
+        open={cartOpen} onClose={()=>setCartOpen(false)}
+        cart={cart} loading={cartLoading}
+        onQty={changeQty} onRemove={removeItem}
+        onCheckout={()=>{ setCartOpen(false); setCheckoutOpen(true); }}
+      />
+      <AuthModal open={authOpen} onClose={()=>setAuthOpen(false)} onLogin={doLogin} onRegister={doRegister} error={authError} busy={authBusy} />
+      {checkoutOpen && (
+        <Checkout
+          cart={cart}
+          onClose={()=>{ setCheckoutOpen(false); setPlacedOrder(null); setOrderError(""); }}
+          onPlaceOrder={placeOrder}
+          placing={placing}
+          order={placedOrder}
+          error={orderError}
+        />
+      )}
+
+      <ToastStack toasts={toasts} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

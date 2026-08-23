@@ -696,3 +696,85 @@ function Checkout({ cart, onClose, onPlaceOrder, placing, order, error }){
     </div>
   );
 }
+
+/* ---------------------------------------------------------------------- */
+/* Connection banner (shown if the backend isn't reachable)                */
+/* ---------------------------------------------------------------------- */
+function OfflineBanner({ onRetry }){
+  return (
+    <div className="fixed inset-0 z-[300] bg-[var(--ink)] flex items-center justify-center p-6">
+      <div className="max-w-md text-center">
+        <div className="keycap w-14 h-14 mx-auto mb-6 flex items-center justify-center" style={{background:"linear-gradient(155deg,#1d1c22,#131218)", boxShadow:"0 5px 0 #050506"}}>
+          <Icon name="switch" size={26} color="var(--coral)" />
+        </div>
+        <h2 className="display font-bold text-2xl mb-3">Backend not running</h2>
+        <p className="text-[var(--muted)] text-sm mb-6 leading-relaxed">
+          This storefront talks to the KEYFORGE API at <span className="mono text-[var(--text)]">localhost:4000</span>.
+          Start it, then retry.
+        </p>
+        <div className="mono text-xs bg-[var(--surface)] rounded-xl p-4 text-left mb-6 overflow-x-auto">
+          cd backend<br/>node server.js
+        </div>
+        <Button variant="primary" onClick={onRetry}>Retry connection</Button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Footer                                                                   */
+/* ---------------------------------------------------------------------- */
+function Footer(){
+  return (
+    <footer className="border-t border-[var(--line)] mt-10">
+      <div className="max-w-7xl mx-auto px-5 md:px-8 py-14 grid md:grid-cols-4 gap-10">
+        <div>
+          <span className="display font-bold text-lg">KEYFORGE</span>
+          <p className="text-sm text-[var(--muted)] mt-3 max-w-xs">Small-batch mechanical keyboards, switches, and keycaps — designed and tuned in-house.</p>
+        </div>
+        {[
+          { title:"Shop", items:["Keyboards","Switches","Keycap sets","Accessories"] },
+          { title:"Support", items:["Shipping","Warranty","Returns","Contact"] },
+          { title:"Company", items:["About","Journal","Workshop tours"] },
+        ].map(col => (
+          <div key={col.title}>
+            <p className="mono text-xs uppercase tracking-widest text-[var(--muted)] mb-3">{col.title}</p>
+            <div className="space-y-2 text-sm">
+              {col.items.map(i => <p key={i} className="text-[var(--muted)] hover:text-[var(--text)] cursor-default transition">{i}</p>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="max-w-7xl mx-auto px-5 md:px-8 pb-8 text-xs text-[var(--muted)] flex justify-between border-t border-[var(--line)] pt-6">
+        <span>© 2026 KEYFORGE — demo storefront.</span>
+        <span className="mono">Built with intent.</span>
+      </div>
+    </footer>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* App                                                                      */
+/* ---------------------------------------------------------------------- */
+function App(){
+  const api = useApi();
+  const [offline, setOffline] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [activeCategory, setActiveCategory] = useState(null);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("");
+  const [openProduct, setOpenProduct] = useState(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cart, setCart] = useState({ items: [], subtotal: 0 });
+  const [cartLoading, setCartLoading] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [user, setUser] = useState(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [placing, setPlacing] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const [placedOrder, setPlacedOrder] = useState(null);
+  const [toasts, setToasts] = useState([]);

@@ -629,3 +629,70 @@ function AuthModal({ open, onClose, onLogin, onRegister, error, busy }){
     </div>
   );
 }
+
+/* ---------------------------------------------------------------------- */
+/* Checkout                                                                 */
+/* ---------------------------------------------------------------------- */
+function Checkout({ cart, onClose, onPlaceOrder, placing, order, error }){
+  const [form, setForm] = useState({ name:"", address:"", city:"", zip:"", country:"" });
+  const set = (k) => (e) => setForm(f=>({...f,[k]:e.target.value}));
+
+  if(order){
+    return (
+      <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="scale-in glow-border bg-[var(--surface)] rounded-3xl w-full max-w-md p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-[var(--lime)] mx-auto flex items-center justify-center mb-5">
+            <Icon name="check" size={26} color="#0b0b0e" />
+          </div>
+          <h3 className="display font-bold text-2xl mb-2">Order confirmed</h3>
+          <p className="text-[var(--muted)] text-sm mb-1">Order <span className="mono text-[var(--lime)]">{order.number}</span></p>
+          <p className="text-[var(--muted)] text-sm mb-6">We're building your board. A confirmation would normally land in your inbox.</p>
+          <div className="bg-[var(--surface-2)] rounded-xl p-4 text-sm text-left mb-6">
+            <div className="flex justify-between mb-1"><span className="text-[var(--muted)]">Subtotal</span><span className="mono">{fmtPrice(order.subtotal)}</span></div>
+            <div className="flex justify-between mb-1"><span className="text-[var(--muted)]">Shipping</span><span className="mono">{order.shipping === 0 ? "Free" : fmtPrice(order.shipping)}</span></div>
+            <div className="flex justify-between font-semibold pt-2 border-t border-[var(--line)] mt-2"><span>Total</span><span className="mono">{fmtPrice(order.total)}</span></div>
+          </div>
+          <Button variant="primary" className="w-full" onClick={onClose}>Continue shopping</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="scale-in glow-border bg-[var(--surface)] rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-5 border-b border-[var(--line)]">
+          <h3 className="display font-bold text-xl">Checkout</h3>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center"><Icon name="x" size={16} /></button>
+        </div>
+        <div className="p-6 space-y-5">
+          <div className="bg-[var(--surface-2)] rounded-xl p-4 text-sm space-y-1.5">
+            {cart.items.map(it => it.product && (
+              <div key={it.id} className="flex justify-between text-[var(--muted)]">
+                <span>{it.qty}× {it.product.name}</span><span className="mono">{fmtPrice(it.lineTotal)}</span>
+              </div>
+            ))}
+            <div className="flex justify-between font-semibold pt-2 border-t border-[var(--line)] mt-2">
+              <span>Subtotal</span><span className="mono">{fmtPrice(cart.subtotal)}</span>
+            </div>
+          </div>
+
+          <form onSubmit={(e)=>{e.preventDefault(); onPlaceOrder(form);}} className="space-y-3">
+            <p className="mono text-xs uppercase tracking-widest text-[var(--muted)]">Shipping address</p>
+            <input required value={form.name} onChange={set("name")} placeholder="Full name" className="w-full bg-[var(--surface-2)] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--lime)]" />
+            <input required value={form.address} onChange={set("address")} placeholder="Street address" className="w-full bg-[var(--surface-2)] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--lime)]" />
+            <div className="grid grid-cols-2 gap-3">
+              <input required value={form.city} onChange={set("city")} placeholder="City" className="w-full bg-[var(--surface-2)] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--lime)]" />
+              <input required value={form.zip} onChange={set("zip")} placeholder="ZIP / Postal" className="w-full bg-[var(--surface-2)] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--lime)]" />
+            </div>
+            <input required value={form.country} onChange={set("country")} placeholder="Country" className="w-full bg-[var(--surface-2)] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--lime)]" />
+            {error && <p className="text-xs text-[var(--coral)]">{error}</p>}
+            <Button variant="primary" className="w-full" type="submit" disabled={placing}>
+              {placing ? "Placing order…" : `Place order — ${fmtPrice(cart.subtotal + (cart.subtotal>=100?0:12))}`}
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

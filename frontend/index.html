@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>KEYFORGE — Mechanical keyboards, switches &amp; keycaps</title>
+<title>KEYFORGE · Mechanical keyboards, switches &amp; keycaps</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -140,7 +140,7 @@ function useApi(){
 }
 
 /* ---------------------------------------------------------------------- */
-/* Icon set — hand-built, no external assets                              */
+/* Icon set, hand-built, no external assets                              */
 /* ---------------------------------------------------------------------- */
 function Icon({ name, size = 22, color = "currentColor" }){
   const p = { width:size, height:size, viewBox:"0 0 24 24", fill:"none", stroke:color, strokeWidth:1.6, strokeLinecap:"round", strokeLinejoin:"round" };
@@ -513,7 +513,7 @@ function ProductModal({ product, onClose, onAdd }){
                 <button onClick={()=>setQty(q=>q+1)} className="w-10 h-10 flex items-center justify-center"><Icon name="plus" size={14}/></button>
               </div>
               <Button variant="primary" className="flex-1" onClick={()=>{ onAdd(product, qty); onClose(); }}>
-                Add to cart — {fmtPrice(product.price * qty)}
+                Add to cart · {fmtPrice(product.price * qty)}
               </Button>
             </div>
           </div>
@@ -624,7 +624,7 @@ function AuthModal({ open, onClose, onLogin, onRegister, error, busy }){
             {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
           </Button>
         </form>
-        <p className="text-[11px] text-[var(--muted)] mt-4 text-center">Demo store — use any email, nothing is charged.</p>
+        <p className="text-[11px] text-[var(--muted)] mt-4 text-center">Demo store · use any email, nothing is charged.</p>
       </div>
     </div>
   );
@@ -688,7 +688,7 @@ function Checkout({ cart, onClose, onPlaceOrder, placing, order, error }){
             <input required value={form.country} onChange={set("country")} placeholder="Country" className="w-full bg-[var(--surface-2)] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--lime)]" />
             {error && <p className="text-xs text-[var(--coral)]">{error}</p>}
             <Button variant="primary" className="w-full" type="submit" disabled={placing}>
-              {placing ? "Placing order…" : `Place order — ${fmtPrice(cart.subtotal + (cart.subtotal>=100?0:12))}`}
+              {placing ? "Placing order…" : `Place order · ${fmtPrice(cart.subtotal + (cart.subtotal>=100?0:12))}`}
             </Button>
           </form>
         </div>
@@ -730,7 +730,7 @@ function Footer(){
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-14 grid md:grid-cols-4 gap-10">
         <div>
           <span className="display font-bold text-lg">KEYFORGE</span>
-          <p className="text-sm text-[var(--muted)] mt-3 max-w-xs">Small-batch mechanical keyboards, switches, and keycaps — designed and tuned in-house.</p>
+          <p className="text-sm text-[var(--muted)] mt-3 max-w-xs">Small-batch mechanical keyboards, switches, and keycaps, designed and tuned in-house.</p>
         </div>
         {[
           { title:"Shop", items:["Keyboards","Switches","Keycap sets","Accessories"] },
@@ -746,7 +746,7 @@ function Footer(){
         ))}
       </div>
       <div className="max-w-7xl mx-auto px-5 md:px-8 pb-8 text-xs text-[var(--muted)] flex justify-between border-t border-[var(--line)] pt-6">
-        <span>© 2026 KEYFORGE — demo storefront.</span>
+        <span>© 2026 KEYFORGE, demo storefront.</span>
         <span className="mono">Built with intent.</span>
       </div>
     </footer>

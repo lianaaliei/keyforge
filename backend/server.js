@@ -38,7 +38,7 @@ const seedProducts = () => [
     rating: 4.6, reviews: 98, stock: 65,
     colorway: { top: "#eeece6", side: "#c9c6bd", accent: "#8b7cff" },
     specs: { layout: "TKL", switch: "Hot-swap tactile", connectivity: "USB-C", backlight: "White backlight" },
-    description: "Tenkeyless in warm off-white polycarbonate. Designed for long writing sessions — soft tactile bump, zero rattle.",
+    description: "Tenkeyless in warm off-white polycarbonate. Designed for long writing sessions, soft tactile bump, zero rattle.",
   },
   {
     id: "kb-03", slug: "monolith-full", name: "Monolith Full-Size",

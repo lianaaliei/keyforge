@@ -1,5 +1,5 @@
 /**
- * KEYFORGE — backend API
+ * KEYFORGE: backend API
  * Zero external dependencies. Run with: node server.js
  * Persists to db.json next to this file.
  */
